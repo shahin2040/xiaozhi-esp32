@@ -1,3 +1,4 @@
+#include <esp_wifi.h>
 #include "wifi_board.h"
 #include "portal_settings.h"
 
@@ -106,6 +107,7 @@ void WifiBoard::TryWifiConnect() {
         ESP_LOGI(TAG, "Starting WiFi connection attempt");
         esp_timer_start_once(connect_timer_, CONNECT_TIMEOUT_SEC * 1000000ULL);
         WifiManager::GetInstance().StartStation();
+        esp_wifi_set_max_tx_power(52);
     } else {
         // No SSID configured, enter config mode
         // Wait for the board version to be shown
@@ -175,6 +177,7 @@ void WifiBoard::StartWifiConfigMode() {
     auto& wifi_manager = WifiManager::GetInstance();
 
     wifi_manager.StartConfigAp();
+    esp_wifi_set_max_tx_power(52);
 
     // Show config prompt after a short delay
     Application::GetInstance().Schedule([&wifi_manager]() {
